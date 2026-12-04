@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ToDoアプリ</title>
+<style>
+body{margin:0;background:#eef5fc;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#18395c}
+main{max-width:460px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#74879a;font-size:13px;margin:0 0 16px}
+form{display:flex;gap:8px;margin-bottom:12px}input[type=text]{flex:1;padding:12px;border:1px solid #cfe0ef;border-radius:10px;font-size:15px}
+button{border:0;border-radius:10px;background:#2b86f3;color:#fff;font-weight:700;padding:0 16px;font-size:14px;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;padding:8px;background:#fff;color:#5d7b99;border:1px solid #cfe0ef}.tabs button.on{background:#2b86f3;color:#fff;border-color:#2b86f3}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #dfebf3;border-radius:12px;padding:12px}
+li span{flex:1;font-size:15px}li.done span{text-decoration:line-through;color:#9db1c4}
+li input{width:20px;height:20px}li .del{background:none;color:#e04040;padding:0 4px;font-size:18px}
+.count{margin-top:14px;color:#74879a;font-size:13px;text-align:center}
+</style></head><body><main>
+<h1>ToDoアプリ</h1><p class="sub">毎日のタスクを管理しよう</p>
+<form id="f"><input id="t" type="text" placeholder="やることを入力" maxlength="60" autocomplete="off"><button>追加</button></form>
+<div class="tabs"><button data-f="all" class="on">すべて</button><button data-f="todo">未完了</button><button data-f="done">完了</button></div>
+<ul id="list"></ul><p class="count" id="count"></p>
+<script>
+let items=[],flt='all',seq=1;
+try{items=JSON.parse(localStorage.getItem('todo-demo')||'[]');seq=items.reduce((m,i)=>Math.max(m,i.id),0)+1;}catch(e){}
+if(!items.length)items=[{id:1,text:'レポートを提出する',done:false},{id:2,text:'ポートフォリオを更新する',done:true}],seq=3;
+const save=()=>{try{localStorage.setItem('todo-demo',JSON.stringify(items))}catch(e){}};
+function render(){
+  const list=document.getElementById('list');list.innerHTML='';
+  items.filter(i=>flt==='all'||(flt==='done')===i.done).forEach(i=>{
+    const li=document.createElement('li');li.className=i.done?'done':'';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=i.done;cb.onchange=()=>{i.done=cb.checked;save();render();};
+    const sp=document.createElement('span');sp.textContent=i.text;
+    const d=document.createElement('button');d.className='del';d.textContent='×';d.setAttribute('aria-label','削除');d.onclick=()=>{items=items.filter(x=>x.id!==i.id);save();render();};
+    li.append(cb,sp,d);list.append(li);
+  });
+  document.getElementById('count').textContent='残り '+items.filter(i=>!i.done).length+' 件 / 全 '+items.length+' 件';
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const v=document.getElementById('t').value.trim();if(!v)return;items.unshift({id:seq++,text:v,done:false});document.getElementById('t').value='';save();render();};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{flt=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render();});
+render();
+</script></main><style>body{padding-top:56px!important}</style>
+<button id="backBtn" type="button" aria-label="戻る" style="position:fixed;top:10px;left:10px;z-index:99;display:flex;align-items:center;gap:4px;padding:8px 14px 8px 10px;border:0;border-radius:999px;background:rgb(24 57 92 / 88%);color:#fff;font:700 14px -apple-system,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0 / 25%)">‹ 戻る</button>
+<script>
+document.getElementById('backBtn').addEventListener('click',function(){
+  var from=new URLSearchParams(location.search).get('from');
+  if(from==='portfolio'){location.href='../works/portfolio.html';return;}
+  if(window.opener){window.close();setTimeout(function(){location.href='../index.html';},250);return;}
+  if(document.referrer&&history.length>1){history.back();return;}
+  location.href='../index.html';
+});
+</script>
+</body></html>

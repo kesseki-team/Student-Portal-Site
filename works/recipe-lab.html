@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>季節のレシピノート</title>
+<style>body{margin:0;background:#fbf6ee;color:#3b3228;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}main{max-width:520px;margin:0 auto;padding:12px 16px 40px}h1{font-size:22px;margin:6px 0 2px}.sub{opacity:.7;font-size:13px;margin:0 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:1px solid #e4d3b8;border-radius:99px;background:#fff;padding:8px 0;font-weight:700;cursor:pointer}.tabs button.on{background:#e8833a;border-color:#e8833a;color:#fff}
+input{width:100%;box-sizing:border-box;padding:11px 14px;border:1px solid #e4d3b8;border-radius:12px;font-size:15px;margin-bottom:10px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{border:0;border-radius:99px;background:#f3e3c8;padding:5px 12px;font-size:13px;cursor:pointer}.chips button.on{background:#3b3228;color:#fff}
+.r{background:#fff;border:1px solid #eadfcb;border-radius:14px;padding:14px;margin-bottom:10px}.r h3{margin:0 0 4px;font-size:16px}.r small{opacity:.7}.r .d{display:none;margin-top:8px;font-size:13px;line-height:1.8;border-top:1px dashed #eadfcb;padding-top:8px}.r.open .d{display:block}</style></head><body><main>
+<h1>季節のレシピノート</h1><p class="sub">旬の食材から探せます</p>
+<div class="tabs" id="tabs"></div><input id="q" placeholder="食材で探す（例：たまご）"><div class="chips" id="chips"></div><div id="list"></div>
+<script>
+var R={'春':[['新玉ねぎのスープ','新玉ねぎ・ベーコン',15,'1. 玉ねぎをくし切りにする\n2. ベーコンと炒める\n3. 水とコンソメで10分煮る'],['菜の花のおひたし','菜の花・かつお節',10,'1. 菜の花をさっと茹でる\n2. 水気をしぼり、だしじょうゆで和える'],['いちごのミルクプリン','いちご・牛乳・ゼラチン',20,'1. 温めた牛乳にゼラチンを溶かす\n2. 型に流して冷やし固める\n3. いちごを飾る']],
+'夏':[['冷やしトマトの和風マリネ','トマト・たまご',10,'1. トマトを角切りにする\n2. めんつゆ・酢・油と和える\n3. 冷蔵庫で冷やす'],['なすの揚げびたし','なす・しょうが',20,'1. なすを素揚げにする\n2. 熱いうちに麺つゆに漬ける'],['とうもろこしご飯','とうもろこし・米',40,'1. 実をそぎ落とす\n2. 米・塩と一緒に炊く']],
+'秋':[['きのこの炊き込みご飯','きのこ・米・油揚げ',50,'1. きのこをほぐす\n2. 米・調味料と炊く'],['さつまいもの甘煮','さつまいも・レモン',25,'1. 輪切りにして水にさらす\n2. 砂糖と水で柔らかくなるまで煮る'],['さんまの塩焼き','さんま・大根',15,'1. 塩をふって10分おく\n2. グリルで焼く\n3. 大根おろしを添える']],
+'冬':[['白菜と豚バラのミルフィーユ鍋','白菜・豚バラ',25,'1. 白菜と豚バラを交互に重ねる\n2. 鍋に詰めて出汁で煮る'],['かぼちゃのポタージュ','かぼちゃ・牛乳・たまねぎ',30,'1. かぼちゃと玉ねぎを煮る\n2. ミキサーにかけ、牛乳でのばす'],['ゆず大根','大根・ゆず',15,'1. 大根を薄切りにする\n2. 調味液とゆずに漬ける']]};
+var season='春',kw='',tag='';var tabs=document.getElementById('tabs');
+Object.keys(R).forEach(function(s){var b=document.createElement('button');b.textContent=s;b.onclick=function(){season=s;tag='';draw();};tabs.appendChild(b);});
+document.getElementById('q').oninput=function(e){kw=e.target.value.trim();draw();};
+function draw(){[].forEach.call(tabs.children,function(b){b.className=b.textContent===season?'on':'';});
+ var ings={};R[season].forEach(function(r){r[1].split('・').forEach(function(i){ings[i]=1;});});
+ var ch=document.getElementById('chips');ch.innerHTML='';Object.keys(ings).forEach(function(i){var b=document.createElement('button');b.textContent=i;b.className=tag===i?'on':'';b.onclick=function(){tag=tag===i?'':i;draw();};ch.appendChild(b);});
+ var list=document.getElementById('list');list.innerHTML='';
+ var all=[];Object.keys(R).forEach(function(s){R[s].forEach(function(r){all.push([s,r]);});});
+ (kw?all.filter(function(x){return (x[1][0]+x[1][1]).indexOf(kw)>=0;}):R[season].filter(function(r){return !tag||r[1].indexOf(tag)>=0;}).map(function(r){return [season,r];})).forEach(function(x){var r=x[1],d=document.createElement('div');d.className='r';
+  d.innerHTML='<h3>'+r[0]+'</h3><small>'+x[0]+'・'+r[2]+'分　材料：'+r[1]+'</small><div class="d">'+r[3].replace(/\n/g,'<br>')+'</div>';d.onclick=function(){d.classList.toggle('open');};list.appendChild(d);});
+ if(!list.children.length)list.innerHTML='<p class="sub">該当するレシピがありません。</p>';}
+draw();
+</script></main><script src="common.js"></script></body></html>

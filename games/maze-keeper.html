@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>迷宮の番人</title>
+<style>html,body{margin:0;min-height:100%;background:#17161f;color:#fff;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px;box-sizing:border-box;user-select:none}canvas{width:min(100%,560px);aspect-ratio:15/11;border-radius:12px;background:#222030}.hud{font-size:14px;opacity:.9;text-align:center}.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px}.pad button{height:52px;border:0;border-radius:12px;background:#4c4a6b;color:#fff;font-size:20px;touch-action:manipulation}</style></head><body>
+<div class="hud">矢印キー / ボタンで移動。🔑を取って🚪へ。番人（赤）に見つからないように！　<b id="msg"></b></div>
+<canvas id="c" width="600" height="440"></canvas>
+<div class="pad"><span></span><button data-d="0,-1">▲</button><span></span><button data-d="-1,0">◀</button><button data-d="0,1">▼</button><button data-d="1,0">▶</button></div>
+<script>
+var MAP=["###############","#P....#.......#","#.###.#.#####.#","#.#...#.....#.#","#.#.#######.#.#","#.#.......#.#.#","#.#######.#.#.#","#.......#.#...#","#.#####.#.###.#","#K#...#...#..D#","###############"];
+var cv=document.getElementById('c'),g=cv.getContext('2d'),T=40,pl,key,guard,path,gi,gd,won,lost,hasKey;
+function reset(){pl={x:1,y:1};hasKey=false;won=lost=false;
+ path=[];for(var x=13;x>=9;x--)path.push([x,7]);for(var y=6;y>=3;y--)path.push([9,y]);path=path.concat([[9,3]]);
+ path=[[9,7],[9,6],[9,5],[10,5],[11,5],[11,4],[11,3],[11,2],[11,1],[12,1],[13,1],[13,2],[13,3],[13,4],[13,5],[13,6],[13,7],[12,7],[11,7],[10,7]];
+ guard={x:9,y:7};gi=0;document.getElementById('msg').textContent='';}
+function cell(x,y){return (MAP[y]||'')[x]||'#';}
+function move(dx,dy){if(won||lost){reset();return;}var nx=pl.x+dx,ny=pl.y+dy,c=cell(nx,ny);if(c==='#')return;if(c==='D'&&!hasKey){document.getElementById('msg').textContent='鍵が必要です';return;}pl.x=nx;pl.y=ny;if(c==='K')hasKey=true;if(c==='D'){won=true;document.getElementById('msg').textContent='脱出成功！ タップでもう一度';}check();}
+function check(){if(pl.x===guard.x&&pl.y===guard.y&&!won){lost=true;document.getElementById('msg').textContent='見つかった…！ タップでやり直し';}}
+setInterval(function(){if(won||lost)return;gi=(gi+1)%path.length;guard={x:path[gi][0],y:path[gi][1]};check();},420);
+addEventListener('keydown',function(e){var m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){e.preventDefault();move(m[0],m[1]);}});
+[].forEach.call(document.querySelectorAll('.pad button'),function(b){b.addEventListener('pointerdown',function(){var d=b.dataset.d.split(',');move(+d[0],+d[1]);});});
+cv.addEventListener('pointerdown',function(){if(won||lost)reset();});
+function draw(){g.clearRect(0,0,600,440);
+ for(var y=0;y<11;y++)for(var x=0;x<15;x++){var c=MAP[y][x];g.fillStyle=c==='#'?'#4a4770':'#2c2a3d';g.fillRect(x*T,y*T,T-1,T-1);
+  if(c==='K'&&!hasKey){g.font='24px sans-serif';g.fillText('🔑',x*T+8,y*T+28);}
+  if(c==='D'){g.font='24px sans-serif';g.fillText(hasKey?'🚪':'🔒',x*T+8,y*T+28);}}
+ g.fillStyle='rgb(255 80 80 / 18%)';[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){g.fillRect((guard.x+d[0])*T,(guard.y+d[1])*T,T,T);});
+ g.fillStyle='#ff5a5a';g.beginPath();g.arc(guard.x*T+20,guard.y*T+20,14,0,7);g.fill();g.fillStyle='#fff';g.fillRect(guard.x*T+13,guard.y*T+15,5,5);g.fillRect(guard.x*T+23,guard.y*T+15,5,5);
+ g.fillStyle='#5ad1ff';g.beginPath();g.arc(pl.x*T+20,pl.y*T+20,13,0,7);g.fill();g.fillStyle='#10202e';g.fillRect(pl.x*T+14,pl.y*T+16,4,4);g.fillRect(pl.x*T+23,pl.y*T+16,4,4);
+ if(won||lost){g.fillStyle='rgb(0 0 0 / 55%)';g.fillRect(0,0,600,440);}
+ requestAnimationFrame(draw);}
+reset();draw();
+</script><script src="../works/common.js"></script></body></html>

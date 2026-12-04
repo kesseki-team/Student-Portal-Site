@@ -1,0 +1,33 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星屑ランナー</title>
+<style>html,body{margin:0;min-height:100%;background:#0b1230;color:#fff;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px;box-sizing:border-box;user-select:none}canvas{width:min(100%,640px);aspect-ratio:16/9;border-radius:12px;background:#12204a;touch-action:manipulation}.hud{font-size:14px;opacity:.9}button.j{width:min(100%,320px);height:56px;border:0;border-radius:14px;background:#6b7bff;color:#fff;font-size:18px;font-weight:800}</style></head><body>
+<div class="hud">スペース / タップでジャンプ（空中でもう一度で2段ジャンプ）　<b id="sc">0</b> m　★ <b id="st">0</b></div>
+<canvas id="c" width="640" height="360"></canvas><button class="j" id="jb">ジャンプ</button>
+<script>
+var cv=document.getElementById('c'),g=cv.getContext('2d'),plats,stars,p,speed,dist,score,over,t=0,stars2=[];
+for(var i=0;i<70;i++)stars2.push([Math.random()*640,Math.random()*250,Math.random()*1.6+0.4]);
+function reset(){plats=[{x:0,w:420,y:280}];var x=420;for(var i=0;i<8;i++){x+=70+Math.random()*60;var w=140+Math.random()*160;plats.push({x:x,w:w,y:250+Math.random()*60});x+=w;}stars=[];p={x:90,y:200,vy:0,j:0,on:false};speed=3.2;dist=0;score=0;over=false;}
+function jump(){if(over){reset();return;}if(p.on){p.vy=-10;p.on=false;p.j=1;}else if(p.j===1){p.vy=-9;p.j=2;}}
+addEventListener('keydown',function(e){if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();jump();}});
+cv.addEventListener('pointerdown',jump);document.getElementById('jb').addEventListener('pointerdown',jump);
+function step(){t++;
+ if(!over){speed=Math.min(7,3.2+dist/900);dist+=speed;
+  plats.forEach(function(q){q.x-=speed;});stars.forEach(function(s){s.x-=speed;});
+  var last=plats[plats.length-1];
+  if(last.x+last.w<700){var x=last.x+last.w+80+Math.random()*(60+speed*14);var w=120+Math.random()*180,y=Math.max(190,Math.min(320,last.y+(Math.random()*120-60)));plats.push({x:x,w:w,y:y});for(var k=0;k<3;k++)if(Math.random()<0.6)stars.push({x:x+30+k*40,y:y-50-Math.sin(k)*14,got:false});}
+  plats=plats.filter(function(q){return q.x+q.w>-50;});
+  p.vy+=0.5;p.y+=p.vy;p.on=false;
+  plats.forEach(function(q){if(p.x+10>q.x&&p.x-10<q.x+q.w&&p.y>=q.y-2&&p.y-p.vy<=q.y+6&&p.vy>=0){p.y=q.y;p.vy=0;p.on=true;p.j=0;}});
+  stars.forEach(function(s){if(!s.got&&Math.abs(s.x-p.x)<18&&Math.abs(s.y-(p.y-16))<22){s.got=true;score++;}});
+  if(p.y>420)over=true;
+ }
+ document.getElementById('sc').textContent=Math.floor(dist/30);document.getElementById('st').textContent=score;
+ draw();requestAnimationFrame(step);}
+function draw(){g.fillStyle='#12204a';g.fillRect(0,0,640,360);
+ stars2.forEach(function(s){var x=((s[0]-dist*0.1*s[2])%640+640)%640;g.fillStyle='rgb(255 255 255 / '+(0.4+0.4*Math.sin(t/20+s[0]))+')';g.fillRect(x,s[1],s[2],s[2]);});
+ g.fillStyle='#c9d4ff';g.beginPath();g.arc(560,60,26,0,7);g.fill();g.fillStyle='#12204a';g.beginPath();g.arc(570,54,24,0,7);g.fill();
+ plats.forEach(function(q){g.fillStyle='#3c4b9c';g.fillRect(q.x,q.y,q.w,16);g.fillStyle='#6ee0c0';g.fillRect(q.x,q.y,q.w,5);g.fillStyle='#2a3677';g.beginPath();g.moveTo(q.x,q.y+16);g.lineTo(q.x+q.w/2,q.y+16+Math.min(60,q.w/3));g.lineTo(q.x+q.w,q.y+16);g.fill();});
+ stars.forEach(function(s){if(s.got)return;g.fillStyle='#ffe066';g.save();g.translate(s.x,s.y+Math.sin(t/12+s.x)*3);g.beginPath();for(var i=0;i<10;i++){var r=i%2?5:11,a=i*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.fill();g.restore();});
+ g.fillStyle='#8fb4ff';g.fillRect(p.x-9,p.y-30,18,30);g.fillStyle='#fff';g.fillRect(p.x+2,p.y-24,5,5);g.fillStyle='#ff8fb0';g.fillRect(p.x-14,p.y-22,6,6);
+ if(over){g.fillStyle='rgb(5 10 30 / 75%)';g.fillRect(0,0,640,360);g.fillStyle='#fff';g.textAlign='center';g.font='bold 34px sans-serif';g.fillText('GAME OVER',320,160);g.font='16px sans-serif';g.fillText(Math.floor(dist/30)+' m ／ ★ '+score+'　タップでもう一度',320,200);g.textAlign='left';}}
+reset();step();
+</script><script src="../works/common.js"></script></body></html>

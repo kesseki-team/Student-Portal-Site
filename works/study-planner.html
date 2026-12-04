@@ -1,0 +1,22 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Study Planner</title>
+<style>body{margin:0;background:#eef5fc;color:#18395c;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}main{max-width:480px;margin:0 auto;padding:12px 16px 40px}h1{font-size:20px;margin:6px 0}
+.card{background:#fff;border:1px solid #dfebf3;border-radius:14px;padding:14px;margin-bottom:12px}.row{display:flex;gap:8px;flex-wrap:wrap}select,input{padding:10px;border:1px solid #cfe0ef;border-radius:10px;font-size:15px;flex:1;min-width:0}
+button{border:0;border-radius:10px;background:#2b86f3;color:#fff;font-weight:700;padding:10px 16px;cursor:pointer}.timer{font-size:42px;text-align:center;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}.bar{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}.bar i{display:block;height:14px;border-radius:7px;background:#2b86f3;transition:width .3s}.bar span{width:60px}.bar b{margin-left:auto}
+ul{list-style:none;margin:0;padding:0;font-size:14px}li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #edf3f7}</style></head><body><main>
+<h1>Study Planner</h1>
+<div class="card"><div class="row"><select id="sub"><option>数学</option><option>英語</option><option>プログラミング</option><option>デザイン</option></select></div><div class="timer" id="tm">00:00</div><div class="row"><button id="go" style="flex:1">スタート</button><button id="rs" style="background:#8da0b3">記録して終了</button></div></div>
+<div class="card"><b>手動で追加</b><div class="row" style="margin-top:8px"><input id="min" type="number" min="1" placeholder="分" style="max-width:90px"><button id="add">追加</button></div></div>
+<div class="card"><b>科目ごとの学習時間</b><div id="bars"></div></div><div class="card"><b>最近の記録</b><ul id="log"></ul></div>
+<script>
+var data={log:[]};try{data=JSON.parse(localStorage.getItem('sp-demo'))||data;}catch(e){}
+if(!data.log.length)data.log=[{s:'数学',m:45,d:'昨日'},{s:'英語',m:30,d:'昨日'},{s:'プログラミング',m:90,d:'一昨日'}];
+function save(){try{localStorage.setItem('sp-demo',JSON.stringify(data));}catch(e){}}
+function render(){var t={};data.log.forEach(function(l){t[l.s]=(t[l.s]||0)+l.m;});var mx=Math.max.apply(null,Object.values(t).concat([60]));
+ document.getElementById('bars').innerHTML=Object.keys(t).map(function(k){return '<div class="bar"><span>'+k+'</span><i style="width:'+t[k]/mx*60+'%"></i><b>'+t[k]+'分</b></div>';}).join('');
+ document.getElementById('log').innerHTML=data.log.slice(0,6).map(function(l){return '<li><span>'+l.s+'（'+l.d+'）</span><b>'+l.m+'分</b></li>';}).join('');}
+var run=null,sec=0;function tick(){sec++;var m=Math.floor(sec/60),s=sec%60;document.getElementById('tm').textContent=('0'+m).slice(-2)+':'+('0'+s).slice(-2);}
+document.getElementById('go').onclick=function(){if(run){clearInterval(run);run=null;this.textContent='再開';}else{run=setInterval(tick,1000);this.textContent='一時停止';}};
+document.getElementById('rs').onclick=function(){clearInterval(run);run=null;var m=Math.max(1,Math.round(sec/60));if(sec>0){data.log.unshift({s:document.getElementById('sub').value,m:m,d:'今日'});save();render();}sec=0;document.getElementById('tm').textContent='00:00';document.getElementById('go').textContent='スタート';};
+document.getElementById('add').onclick=function(){var v=+document.getElementById('min').value;if(v>0){data.log.unshift({s:document.getElementById('sub').value,m:v,d:'今日'});save();render();document.getElementById('min').value='';}};
+render();
+</script></main><script src="common.js"></script></body></html>

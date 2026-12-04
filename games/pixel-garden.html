@@ -1,0 +1,17 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ピクセルガーデン</title>
+<style>html,body{margin:0;min-height:100%;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#2b3a2b}body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px;box-sizing:border-box;user-select:none;transition:background .4s}
+.hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:700}.hud button{border:0;border-radius:99px;padding:8px 16px;background:#2f7d4a;color:#fff;font-weight:800;cursor:pointer}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(100%,460px);padding:10px;border-radius:14px;background:#7a5a3a}
+.plot{aspect-ratio:1;border:0;border-radius:8px;background:#9a7650;font-size:30px;cursor:pointer;image-rendering:pixelated}.plot.empty:hover{background:#b08a60}.note{font-size:12px;opacity:.8;text-align:center}</style></head><body>
+<div class="hud"><span id="se"></span><span>🪙 <b id="co">20</b></span><button id="sb">季節を進める</button></div>
+<div id="grid"></div><div class="note">空き地をタップで種まき（5コイン）→ 育ったらタップで収穫！ 季節で咲く花が変わります</div>
+<script>
+var SEASONS=[{n:'🌸 春',bg:'#e9f7e6',f:['🌱','🌷','🌸'],c:6},{n:'☀️ 夏',bg:'#e5f4ff',f:['🌱','🌿','🌻'],c:8},{n:'🍁 秋',bg:'#fff1de',f:['🌱','🍃','🍁'],c:7},{n:'⛄ 冬',bg:'#eef2f8',f:['🌱','🌾','❄️'],c:5}];
+var si=0,coins=20,plots=[];for(var i=0;i<36;i++)plots.push({s:-1,age:0,ss:0});
+var grid=document.getElementById('grid');
+function render(){var S=SEASONS[si];document.body.style.background=S.bg;document.getElementById('se').textContent=S.n;document.getElementById('co').textContent=coins;grid.innerHTML='';
+ plots.forEach(function(p,i){var b=document.createElement('button');b.className='plot'+(p.s<0?' empty':'');var sp=p.s<0?null:SEASONS[p.ss];b.textContent=p.s<0?'':sp.f[Math.min(2,Math.floor(p.age/4))];b.onclick=function(){tap(i);};grid.appendChild(b);});}
+function tap(i){var p=plots[i];if(p.s<0){if(coins<5)return;coins-=5;p.s=0;p.age=0;p.ss=si;}else if(p.age>=8){coins+=SEASONS[p.ss].c;p.s=-1;}render();}
+setInterval(function(){plots.forEach(function(p){if(p.s>=0&&p.age<8)p.age++;});render();},1500);
+document.getElementById('sb').onclick=function(){si=(si+1)%4;render();};render();
+</script><script src="../works/common.js"></script></body></html>

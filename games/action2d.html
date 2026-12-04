@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2Dアクションゲーム</title>
+<style>
+html,body{margin:0;height:100%;background:#12203a;color:#fff;font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+canvas{width:min(100%,640px);aspect-ratio:16/9;background:#8fd3ff;border-radius:10px;box-shadow:0 6px 24px rgb(0 0 0 / 40%)}
+.hud{font-size:14px;opacity:.9}.pad{display:flex;gap:10px}
+.pad button{width:72px;height:56px;border:0;border-radius:12px;background:#2b86f3;color:#fff;font-size:22px;font-weight:700;touch-action:manipulation}
+.pad button:active{background:#1b5fb8}
+</style></head><body>
+<div class="hud">← → 移動 ／ スペース・↑ ジャンプ ／ コインをすべて集めてゴール！　<span id="score">コイン 0 / 0</span></div>
+<canvas id="c" width="640" height="360"></canvas>
+<div class="pad"><button id="bl">◀</button><button id="bj">⤒</button><button id="br">▶</button></div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const plats=[[0,320,1000,40],[170,260,110,14],[330,215,110,14],[490,165,120,14],[650,230,110,14],[810,180,110,14],[900,300,100,20]];
+const coinPos=[[210,230],[370,185],[530,135],[690,200],[850,150],[400,290],[260,290]];
+const goal={x:960,y:250,w:16,h:70};
+let coins,p,cam,keys={},won=false,t=0;
+function reset(){coins=coinPos.map(([x,y])=>({x,y,got:false}));p={x:30,y:280,w:24,h:32,vx:0,vy:0,on:false};cam=0;won=false;}
+reset();
+addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(won&&(e.key==='Enter'||e.key===' '))reset();});
+addEventListener('keyup',e=>keys[e.key]=false);
+const hold=(id,k)=>{const b=document.getElementById(id);['pointerdown'].forEach(ev=>b.addEventListener(ev,e=>{keys[k]=true;e.preventDefault()}));['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));};
+hold('bl','ArrowLeft');hold('br','ArrowRight');hold('bj',' ');
+cv.addEventListener('pointerdown',()=>{if(won)reset();});
+function step(){
+  t++;
+  if(!won){
+    const L=keys.ArrowLeft||keys.a,R=keys.ArrowRight||keys.d,J=keys[' ']||keys.ArrowUp||keys.w;
+    p.vx=(R?1:0)*3.4-(L?1:0)*3.4;
+    if(J&&p.on){p.vy=-10.5;p.on=false;}
+    p.vy+=0.52;p.x+=p.vx;
+    for(const [x,y,w,h] of plats){if(p.x+p.w>x&&p.x<x+w&&p.y+p.h>y&&p.y<y+h){if(p.vx>0)p.x=x-p.w;else if(p.vx<0)p.x=x+w;}}
+    p.y+=p.vy;p.on=false;
+    for(const [x,y,w,h] of plats){if(p.x+p.w>x&&p.x<x+w&&p.y+p.h>y&&p.y+p.h<y+h+12&&p.vy>=0){p.y=y-p.h;p.vy=0;p.on=true;}}
+    if(p.y>420){p.x=30;p.y=250;p.vy=0;}
+    if(p.x<0)p.x=0;
+    for(const c of coins)if(!c.got&&Math.abs(p.x+12-c.x)<20&&Math.abs(p.y+16-c.y)<24)c.got=true;
+    const n=coins.filter(c=>c.got).length;document.getElementById('score').textContent='コイン '+n+' / '+coins.length;
+    if(n===coins.length&&p.x+p.w>goal.x&&p.y+p.h>goal.y)won=true;
+  }
+  cam+=((p.x-220)-cam)*0.12;if(cam<0)cam=0;
+  draw();requestAnimationFrame(step);
+}
+function draw(){
+  g.clearRect(0,0,640,360);
+  g.fillStyle='#bfe6ff';for(let i=0;i<5;i++){const x=((i*260-cam*0.3)%900+900)%900-120;g.beginPath();g.arc(x,60+i%2*30,26,0,7);g.arc(x+28,64+i%2*30,20,0,7);g.arc(x-26,68+i%2*30,18,0,7);g.fill();}
+  g.save();g.translate(-cam,0);
+  for(const [x,y,w,h] of plats){g.fillStyle='#6b4a2b';g.fillRect(x,y,w,h);g.fillStyle='#4cc15a';g.fillRect(x,y,w,Math.min(8,h));}
+  for(const c of coins)if(!c.got){g.fillStyle='#ffd23a';g.beginPath();g.ellipse(c.x,c.y+Math.sin((t+c.x)/10)*2,8*Math.abs(Math.cos(t/18+c.x)),10,0,0,7);g.fill();g.strokeStyle='#d9a400';g.stroke();}
+  g.fillStyle='#fff';g.fillRect(goal.x,goal.y,4,goal.h);g.fillStyle=coins.every(c=>c.got)?'#2bd17a':'#e04b4b';g.fillRect(goal.x+4,goal.y,30,20);
+  g.fillStyle='#2b86f3';g.fillRect(p.x,p.y,p.w,p.h);g.fillStyle='#fff';g.fillRect(p.x+(p.vx<0?4:14),p.y+8,6,6);g.fillStyle='#18395c';g.fillRect(p.x+(p.vx<0?4:14)+1,p.y+10,3,3);
+  g.restore();
+  if(won){g.fillStyle='rgb(10 24 50 / 72%)';g.fillRect(0,0,640,360);g.fillStyle='#fff';g.textAlign='center';g.font='bold 40px sans-serif';g.fillText('GAME CLEAR!',320,170);g.font='16px sans-serif';g.fillText('タップ / Enter でもう一度',320,210);g.textAlign='left';}
+}
+step();
+</script><style>body{padding-top:56px!important}</style>
+<button id="backBtn" type="button" aria-label="戻る" style="position:fixed;top:10px;left:10px;z-index:99;display:flex;align-items:center;gap:4px;padding:8px 14px 8px 10px;border:0;border-radius:999px;background:rgb(24 57 92 / 88%);color:#fff;font:700 14px -apple-system,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0 / 25%)">‹ 戻る</button>
+<script>
+document.getElementById('backBtn').addEventListener('click',function(){
+  var from=new URLSearchParams(location.search).get('from');
+  if(from==='portfolio'){location.href='../works/portfolio.html';return;}
+  if(window.opener){window.close();setTimeout(function(){location.href='../index.html';},250);return;}
+  if(document.referrer&&history.length>1){history.back();return;}
+  location.href='../index.html';
+});
+</script>
+</body></html>

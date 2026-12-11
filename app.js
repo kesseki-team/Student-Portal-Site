@@ -41,7 +41,7 @@ const state = {
   lotteryDone: false, lotteryResult: 0, lotteryLog: [], watched: [], videoMore: false, loginDays: 3, loginClaimed: false, missionDone: [], surveyDone: false,
   themesOwned: [], lastTicket: null, useTicket: 0, returnTitle: '', lastLoan: null,
   followed: [], likedWorks: [], myPosts: [], currentPostId: '', reviewTarget: '', selTab: '進行中', selDetail: '',
-  profile: { name: '未設定', dept: '', bio: '', avatar: '' },
+  profile: { name: '山田 太郎', studentId: 'S123456', dept: '', bio: '', avatar: '' },
   selections: [
     { id: 'seed-techno', company: '株式会社Techno', title: 'Webエンジニア（新卒）', status: '一次面接 日程調整', tone: 'orange', when: '3日前に更新', note: '🗓 面接候補日：11/05(木) 14:00〜 オンライン', action: '日程を確認', memo: '' },
     { id: 'seed-creative', company: '株式会社クリエイティブ', title: 'Webデザイナー（インターン）', status: '書類・作品選考中', tone: 'purple', when: '1週間前', note: '', action: '詳細・メモ', memo: '' },
@@ -277,6 +277,7 @@ function portalIcon(name) {
     ticket: '<path d="M4 8a3 3 0 0 0 0 6v4h16v-4a3 3 0 0 1 0-6V4H4v4Z"/><path d="M12 6v2m0 2v2m0 2v2"/>',
     book: '<path d="M5 4h14v16H5z"/><path d="M8 8h8m-8 4h8m-8 4h5"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.2 1.6c-1.2 1.1-1.9 1.4-1.9 3m0 3h.01"/>',
+    bookmark: '<path d="M6 4h12v17l-6-4.2L6 21V4Z"/>',
     briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
     logout: '<path d="M10 4H5v16h5m4-4 4-4-4-4m4 4H9"/>'
   };
@@ -385,8 +386,8 @@ function loginScreen() {
       </div>
       <p class="login-tagline">学びも、遊びも、<br>このアプリから。</p>
       <form class="figma-login-form" data-form="login">
-        <label class="login-input"><span aria-hidden="true">♙</span><input id="student-id" name="studentId" autocomplete="username" placeholder="学籍IDを入力"></label>
-        <label class="login-input"><span aria-hidden="true">♙</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="パスワードを入力"></label>
+        <label class="login-input"><span aria-hidden="true">♙</span><input id="student-id" name="studentId" autocomplete="username" placeholder="学籍IDを入力" required></label>
+        <label class="login-input"><span aria-hidden="true">♙</span><input id="password" name="password" type="password" autocomplete="current-password" placeholder="パスワードを入力" required></label>
         <button class="figma-primary-button" type="submit">ログイン</button>
         <button class="login-help" type="button" data-route="password-reset">パスワードを忘れた方はこちら</button>
       </form>
@@ -409,7 +410,7 @@ function homeScreen() {
   return `
     <div class="figma-home">
       <section class="home-welcome">
-        <div class="home-greeting"><p>おはよう、</p><h1>山田 太郎さん</h1><small>今日もがんばりましょう！</small></div>
+        <div class="home-greeting"><p>おはよう、</p><h1>${escapeHtml(state.profile.name)}さん</h1><small>今日もがんばりましょう！</small></div>
         <div class="home-avatar">${avatarArtwork()}</div>
         <button class="home-bell" type="button" data-route="notifications" aria-label="お知らせ">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -417,7 +418,7 @@ function homeScreen() {
       </section>
       <div class="home-metrics">
         <article class="home-metric"><span>残り単位</span><strong>18<small>単位</small></strong></article>
-        <button class="home-metric point-metric" type="button" data-route="points"><span>保有ポイント</span><strong><i aria-hidden="true">●</i>520<small>pt</small></strong><em>ポイントを見る</em></button>
+        <button class="home-metric point-metric" type="button" data-route="points"><span>保有ポイント</span><strong><i aria-hidden="true">●</i>${fmt(state.points)}<small>pt</small></strong><em>ポイントを見る</em></button>
       </div>
       <section class="home-section schedule-panel">
         <div class="home-section-heading"><h2>今日の予定</h2><button type="button" data-route="schedule">もっと見る</button></div>
@@ -426,8 +427,8 @@ function homeScreen() {
       <section class="home-section services-panel">
         <div class="home-section-heading"><h2>よく使うサービス</h2></div>
         <div class="quick-services">
-          ${pinnedServices.map(service => `<button type="button" data-notice="${service.name}を開きます。"><span class="service-logo ${service.id}">${serviceArtwork(service.id)}</span><small>${service.name}</small></button>`).join('')}
-          ${state.customServices.map(service => `<button type="button" data-notice="${escapeHtml(service.name)}を開きます。"><span class="service-logo custom-service">${service.icon ? `<img src="${service.icon}" alt="">` : ''}</span><small>${escapeHtml(service.name)}</small></button>`).join('')}
+          ${pinnedServices.map(service => `<button type="button" data-open-url="${SERVICE_URLS[service.id] || ''}"><span class="service-logo ${service.id}">${serviceArtwork(service.id)}</span><small>${service.name}</small></button>`).join('')}
+          ${state.customServices.map(service => `<button type="button" data-open-url="${escapeHtml(service.url || '')}"><span class="service-logo custom-service">${service.icon ? `<img src="${service.icon}" alt="">` : ''}</span><small>${escapeHtml(service.name)}</small></button>`).join('')}
           <button type="button" class="add-service" data-route="service-add" aria-label="サービスを追加">＋</button>
         </div>
       </section>
@@ -617,7 +618,7 @@ function workDetailScreen() {
       <div class="work-detail-scroll">
         <div class="work-detail-media" data-open-work="${work.id}" role="button" tabindex="0" aria-label="デモを開く" style="cursor:pointer">${workArtwork(work.art, true, work.id)}</div>
         <h2 class="work-detail-title">${work.title}</h2>
-        <p class="work-detail-meta">投稿日: 2026.11.05 ・ 閲覧数: 840</p>
+        <p class="work-detail-meta">投稿日: ${work.date} ・ 閲覧数: ${fmt(work.views)}</p>
         <div class="work-tag-list">${(work.tags || (work.id === 'game' ? ['Unity','2D','C#','横スクロール'] : [work.category, '作品'])).map(tag => `<span>${tag}</span>`).join('')}</div>
         <section class="work-author-card"><span class="work-author-avatar">${escapeHtml(work.author.slice(0,1))}</span><div><strong>${work.author}</strong><small>${work.id.startsWith('post-') && state.profile.dept ? escapeHtml(state.profile.dept) : escapeHtml(work.category)}</small></div><button type="button" class="follow-btn ${state.followed.includes(work.author)?'is-following':''}" data-follow="${escapeHtml(work.author)}">${state.followed.includes(work.author)?'フォロー済み':'フォロー'}</button></section>
         <section class="work-description"><h3>作品概要</h3><p>${work.id === 'game' ? 'UnityのRigidbody2Dを使ってジャンプの慣性や空中制御の心地よさにこだわった横スクロール型プラットフォーマーです。ステージ内のコインをすべて集めてゴールを目指します。' : work.description}</p>${work.id === 'game' ? '<p class="work-instructions">【操作方法】← →：移動 / スペースキー：ジャンプ</p>' : ''}</section>
@@ -630,7 +631,7 @@ function workDetailScreen() {
         <section class="work-comments-sheet" aria-label="コメント">
           <div class="sheet-handle" aria-hidden="true"></div>
           <div class="comments-sheet-heading"><h2>コメント <small>${work.comments}</small></h2><button type="button" data-action="close-comments" aria-label="閉じる">×</button></div>
-          <div class="comments-sheet-list">${workComments.map(comment => `<article><i class="comment-avatar">${escapeHtml(comment.name.slice(0,1))}</i><div><strong>${escapeHtml(comment.name)} ${comment.role?`<b>${escapeHtml(comment.role)}</b>`:''} <small>${escapeHtml(comment.time)}</small></strong>${comment.major?`<small class="comment-major">${escapeHtml(comment.major)}</small>`:''}<p>${escapeHtml(comment.text)}</p><div class="comment-actions"><button type="button" data-notice="コメントにいいねしました。">♡ ${comment.likes}</button><button type="button" data-notice="返信欄を開きます。">返信する</button></div></div></article>`).join('')}</div>
+          <div class="comments-sheet-list">${workComments.map(comment => `<article><i class="comment-avatar">${escapeHtml(comment.name.slice(0,1))}</i><div><strong>${escapeHtml(comment.name)} ${comment.role?`<b>${escapeHtml(comment.role)}</b>`:''} <small>${escapeHtml(comment.time)}</small></strong>${comment.major?`<small class="comment-major">${escapeHtml(comment.major)}</small>`:''}<p>${escapeHtml(comment.text)}</p><div class="comment-actions"><button type="button" data-notice="コメントにいいねしました。">♡ ${comment.likes}</button><button type="button" data-notice="返信機能は今回のデモでは準備中です。">返信する</button></div></div></article>`).join('')}</div>
           <form class="comment-form" data-form="comment"><i class="comment-avatar">山</i><input name="comment" placeholder="温かいコメントを送ろう..." aria-label="コメントを入力"><button class="send-button" type="submit" aria-label="コメントを送信">➤</button></form>
         </section>
       </div>` : ''}
@@ -680,7 +681,7 @@ function jobListScreen() {
         <article class="figma-job-card" data-visual="${job.id}">
           <button class="job-card-open" type="button" data-job="${job.id}">
             <div class="job-art">${jobArtwork(job.art, job.id)}</div>
-            <div class="job-card-copy"><strong>${job.company}</strong><span>${job.title}</span><em>◉ ${job.salary}</em><small>⌖ ${job.location}</small></div>
+            <div class="job-card-copy"><strong>${job.company}${state.applied.includes(job.id) ? '<b class="applied-badge">応募済み</b>' : ''}</strong><span>${job.title}</span><em>◉ ${job.salary}</em><small>⌖ ${job.location}</small></div>
           </button>
           <button class="job-more" type="button" data-job="${job.id}">詳しく見る</button>
         </article>
@@ -701,7 +702,7 @@ function jobGuideScreen() {
         <article><i>3</i><div><strong>企業への書類提出・面接へ</strong><p>求人票の案内に従って書類を送付・面接試験へ。</p></div></article>
         <button class="job-pdf-link" type="button" data-open-pdf="job:${job.id}">▤ 詳しい応募要領（求人票PDF）を開く ↗</button>
       </section>
-      <section class="job-guide-contact"><h2>就職・選考の相談窓口</h2><strong>学内キャリアサポート室（本館1F）</strong><p>TEL: 03-XXXX-XXXX（平日 9:00〜17:00）</p><button type="button" data-notice="キャリアセンターへの相談予約を受け付けます。">💬 キャリアセンターに相談予約する</button></section>
+      <section class="job-guide-contact"><h2>就職・選考の相談窓口</h2><strong>学内キャリアサポート室（本館1F）</strong><p>TEL: 03-XXXX-XXXX（平日 9:00〜17:00）</p><button type="button" data-notice="相談予約は今回のデモでは準備中です。">💬 キャリアセンターに相談予約する</button></section>
     </div>
     <footer class="job-guide-footer"><button type="button" data-action="submit-school-application">応募を学校に登録する</button></footer>
   </div>`;
@@ -752,6 +753,7 @@ function profileScreen() {
     ['プロフィール編集','profile-edit','edit'],
     ['通知設定','notification-settings','bell'],
     ['選考状況・応募管理','selection','briefcase'],
+    ['保存した求人・作品','saved','bookmark'],
     ['ポイント','points','points'],
     ['保有チケット','tickets','ticket'],
     ['SIW図書','books-hub','book'],
@@ -760,7 +762,7 @@ function profileScreen() {
   return `
     <div class="figma-profile">
       <h1 class="page-title">マイページ</h1>
-      <button class="profile-summary" type="button" data-route="profile-edit"><span class="profile-avatar">${profileArtwork()}</span><span><strong>${escapeHtml(state.profile.name)}</strong><small>学生ID：????????</small>${state.profile.dept ? `<small>${escapeHtml(state.profile.dept)}</small>` : ''}</span><i>›</i></button>
+      <button class="profile-summary" type="button" data-route="profile-edit"><span class="profile-avatar">${profileArtwork()}</span><span><strong>${escapeHtml(state.profile.name)}</strong><small>学生ID：${escapeHtml(state.profile.studentId)}</small>${state.profile.dept ? `<small>${escapeHtml(state.profile.dept)}</small>` : ''}</span><i>›</i></button>
       <div class="profile-menu">
         ${entries.map(([label,route,icon]) => `<button type="button" data-route="${route}"><span class="profile-icon">${portalIcon(icon)}</span><strong>${label}</strong><i>›</i></button>`).join('')}
       </div>
@@ -768,12 +770,14 @@ function profileScreen() {
         <button type="button" data-route="help"><span class="profile-icon">${portalIcon('help')}</span><strong>ヘルプ・お問い合わせ</strong><i>›</i></button>
         <button type="button" data-action="logout"><span class="profile-icon">${portalIcon('logout')}</span><strong>ログアウト</strong></button>
       </div>
+      <button class="reset-demo" type="button" data-action="reset-demo">デモの状態を最初に戻す</button>
     </div>
   `;
 }
 
 function notificationsScreen() {
   const notifications = [
+    ...state.extraNotices.map(n => ({ ...n, time: relTime(n.at) })),
     { title: '明日の授業について', time: '明日 10:00', text: 'Webアプリ開発の授業が実施されます。', icon: '▣', color: 'blue', category: '授業' },
     { title: 'ポイント獲得', time: '今日 9:30', text: '本日のミッションを達成しました！', icon: '◉', color: 'gold', category: 'その他' },
     { title: '新着作品', time: '2時間前', text: '「2Dアクションゲーム」が投稿されました。', icon: '▧', color: 'blue', category: 'その他' },
@@ -943,7 +947,7 @@ function serviceAddScreen() {
 }
 
 function applicationsScreen() {
-  return `${backToolbar('各種申請')}<div class="section-heading-row"><span class="muted-text">申請履歴</span><button class="primary-button small-button" type="button" data-notice="新規申請フォームを開きます。">＋ 新規申請</button></div><div class="settings-list">${[['在学証明書の発行','受付中','11月12日'],['通学証明書の発行','完了','11月5日'],['住所変更届','確認中','10月28日']].map(([name,status,date]) => `<article class="application-row"><div><strong>${name}</strong><small>${date} 申請</small></div><span class="category-tag ${status==='完了'?'success-tag':''}">${status}</span></article>`).join('')}</div>`;
+  return `${backToolbar('各種申請')}<div class="section-heading-row"><span class="muted-text">申請履歴</span><button class="primary-button small-button" type="button" data-notice="新規申請フォームは今回のデモでは準備中です。">＋ 新規申請</button></div><div class="settings-list">${[['在学証明書の発行','受付中','11月12日'],['通学証明書の発行','完了','11月5日'],['住所変更届','確認中','10月28日']].map(([name,status,date]) => `<article class="application-row"><div><strong>${name}</strong><small>${date} 申請</small></div><span class="category-tag ${status==='完了'?'success-tag':''}">${status}</span></article>`).join('')}</div>`;
 }
 
 function gradesScreen() {
@@ -951,7 +955,7 @@ function gradesScreen() {
 }
 
 function surveyScreen() {
-  return `${backToolbar('授業アンケート')}<p class="screen-subtitle">授業をよりよくするため、ご協力ください。</p><div class="settings-list">${[['データベース','11月30日まで'],['Webアプリ開発','12月5日まで']].map(([name,deadline]) => `<article class="application-row"><div><strong>${name}</strong><small>回答期限：${deadline}</small></div><button class="outline-button" type="button" data-notice="アンケートを開きます。">回答する</button></article>`).join('')}</div>`;
+  return `${backToolbar('授業アンケート')}<p class="screen-subtitle">授業をよりよくするため、ご協力ください。</p><div class="settings-list">${[['データベース','11月30日まで'],['Webアプリ開発','12月5日まで']].map(([name,deadline]) => `<article class="application-row"><div><strong>${name}</strong><small>回答期限：${deadline}</small></div><button class="outline-button" type="button" data-notice="授業アンケートは今回のデモでは準備中です。">回答する</button></article>`).join('')}</div>`;
 }
 
 function booksScreen() {
@@ -968,7 +972,7 @@ function bookDetailScreen() {
 }
 
 function helpScreen() {
-  return `${backToolbar('ヘルプ・お問い合わせ')}<div class="settings-list">${[['ログインについて','ログイン方法やパスワードの確認'],['アプリの使い方','各機能の使い方'],['お問い合わせ','学校の窓口に問い合わせ']].map(([title,desc]) => `<button class="list-row more-row" type="button" data-notice="お問い合わせ窓口の案内を表示します。"><span><strong>${title}</strong><small>${desc}</small></span><span class="chevron">›</span></button>`).join('')}</div>`;
+  return `${backToolbar('ヘルプ・お問い合わせ')}<div class="settings-list">${[['ログインについて','ログイン方法やパスワードの確認'],['アプリの使い方','各機能の使い方'],['お問い合わせ','学校の窓口に問い合わせ']].map(([title,desc]) => `<button class="list-row more-row" type="button" data-notice="お問い合わせ窓口は今回のデモでは準備中です。"><span><strong>${title}</strong><small>${desc}</small></span><span class="chevron">›</span></button>`).join('')}</div>`;
 }
 
 /* ===== Figma反映：ポイント／図書／チケット／審査 ===== */
@@ -980,7 +984,7 @@ const jpDate = d => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}�
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d; }
 function dueLabel(s) { const [y, m, d] = s.split('/').map(Number); return `${s}（${WEEK[new Date(y, m - 1, d).getDay()]}）`; }
-function addPoints(title, pts) { state.points += pts; state.pointHistory.unshift({ title, date: '今日', points: pts }); }
+function addPoints(title, pts) { state.points += pts; if (pts > 0) state.totalEarned += pts; state.pointHistory.unshift({ title, date: '今日', points: pts }); if (pts > 0) pushNotice('ポイント獲得', `${title}で ${pts}pt 獲得しました！`); }
 function topBar(title, right = '') { return `<div class="screen-toolbar tb2"><button class="back-button" type="button" data-action="back" aria-label="戻る">${BACK_SVG}</button><h1 class="screen-title">${title}</h1>${right}</div>`; }
 function tabsHtml(items, current, attr) {
   return `<div class="figma-tabs v2-tabs" role="tablist">${items.map(([v, label]) => `<button type="button" role="tab" aria-selected="${current === v}" class="${current === v ? 'is-active' : ''}" ${attr}="${escapeHtml(v)}">${escapeHtml(label || v)}</button>`).join('')}</div>`;
@@ -989,7 +993,6 @@ function histList() {
   const t = state.historyTab;
   return state.pointHistory.filter(e => t === 'すべて' || (t === '獲得' ? e.points > 0 : e.points < 0));
 }
-function rankInfo() { return { name: 'シルバー', next: Math.max(0, 1000 - state.points), pct: Math.min(100, Math.round(state.points / 10)) }; }
 
 /* バーコード（デモ用の擬似コード） */
 function seedOf(text) { let h = 7; for (const c of String(text)) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h || 1; }
@@ -1016,7 +1019,7 @@ function pointsScreen() {
   const links = [['ポイント履歴', 'point-history'], ['ランキング', 'ranking'], ['テーマ・カスタマイズ', 'theme'], ['ボーナス・特典', 'bonus'], ['学習ミッション', 'missions']];
   return `<div class="figma-detail pt-page">${backToolbar('ポイント')}
     <button class="pt-hero" type="button" data-route="rewards"><span class="pt-coin">S</span><span class="pt-hero-body"><small>現在のポイント</small><strong>${fmt(state.points)}<small> pt</small></strong></span><i>›</i></button>
-    <button class="pt-rank" type="button" data-route="rank"><span class="medal silver">★</span><span class="pt-rank-body"><strong>${r.name}ランク</strong><small>次のランクまで ${fmt(r.next)} pt</small><span class="pt-bar"><b style="width:${r.pct}%"></b></span></span></button>
+    <button class="pt-rank" type="button" data-route="rank"><span class="medal ${r.cls}">★</span><span class="pt-rank-body"><strong>${r.name}ランク</strong><small>${rankNextText(r)}</small><span class="pt-bar"><b style="width:${r.pct}%"></b></span></span></button>
     <section class="pt-card"><h2>今月のミッション</h2>${missions.map(([l, p, c]) => `<div class="pt-mission"><span class="pt-dot ${c}"></span><span>${l}</span><em>${p}</em></div>`).join('')}</section>
     <button class="pt-promo" type="button" data-route="earn"><strong>ポイントを貯めて<br>特典と交換しよう！</strong><span class="pt-char">🎧</span></button>
     <div class="pt-links">${links.map(([l, r2]) => `<button type="button" data-route="${r2}">${l}<i>›</i></button>`).join('')}</div>
@@ -1116,7 +1119,7 @@ function rankScreen() {
   const ranks = [['ブロンズ', 0, 'bronze'], ['シルバー', 1000, 'silver'], ['ゴールド', 3000, 'gold']];
   const badges = [['ログイン100日達成', '2026/10/05', '⏰'], ['作品投稿10回達成', '2026/09/28', '🏅'], ['初めてのコメント', '2026/09/20', '💬']];
   return `<div class="figma-detail rk-page">${backToolbar('ランク・実績')}
-    <section class="rk-card"><h2>現在のランク</h2><div class="rk-now"><span class="medal silver big">★</span><div><strong>${r.name}</strong><small>次のランクまで ${fmt(r.next)} pt</small></div><i>›</i></div><div class="pt-bar"><b style="width:${r.pct}%"></b></div></section>
+    <section class="rk-card"><h2>現在のランク</h2><div class="rk-now"><span class="medal ${r.cls} big">★</span><div><strong>${r.name}</strong><small>累計獲得 ${fmt(state.totalEarned)} pt ／ ${rankNextText(r)}</small></div><i>›</i></div><div class="pt-bar"><b style="width:${r.pct}%"></b></div></section>
     <div class="rk-ranks">${ranks.map(([n, p, c]) => `<div><span class="medal ${c}">★</span><strong>${n}</strong><small>${fmt(p)}pt</small></div>`).join('')}</div>
     <section class="rk-card"><h2>獲得したバッジ</h2>${badges.map(([n, d, i]) => `<div class="rk-badge"><span>${i}</span><div><strong>${n}</strong><small>獲得日：${d}</small></div></div>`).join('')}</section>
   </div>`;
@@ -1222,7 +1225,7 @@ function reviewGuideScreen() {
 /* ---------- 操作（クリック） ---------- */
 function handleFigmaExtras(el) {
   const d = el.dataset;
-  const tabs = { earnTab: 'earnTab', histTab: 'historyTab', rankTab: 'rankTab', themeTab: 'themeTab', ticketTab: 'ticketTab', bookListTab: 'bookListTab', bhistTab: 'bookHistTab', mwTab: 'myWorksTab' };
+  const tabs = { earnTab: 'earnTab', histTab: 'historyTab', rankTab: 'rankTab', themeTab: 'themeTab', ticketTab: 'ticketTab', bookListTab: 'bookListTab', bhistTab: 'bookHistTab', mwTab: 'myWorksTab', savedTab: 'savedTab' };
   for (const key of Object.keys(tabs)) { if (d[key] !== undefined) { state[tabs[key]] = d[key]; render(); return; } }
   if (d.video) {
     const v = VIDEOS.find(x => x.id === d.video);
@@ -1246,14 +1249,14 @@ function handleFigmaExtras(el) {
     case 'draw-lottery': {
       if (state.lotteryDone) { showNotice('本日のくじは引き済みです。'); return; }
       const r = Math.random(), pt = r < 0.5 ? 1 : r < 0.8 ? 5 : r < 0.95 ? 10 : 50, now = new Date();
-      state.lotteryDone = true; state.lotteryResult = pt;
+      state.lotteryDone = true; state.lotteryResult = pt; state.lotteryDate = ymd(now);
       state.lotteryLog.unshift({ pt, time: `${ymd(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}` });
       addPoints('毎日くじ', pt); render(); showNotice(`${pt}pt 当選しました！`); return;
     }
     case 'claim-login': {
       if (state.loginClaimed || state.loginDays >= 7) return;
       const p = LOGIN_PTS[state.loginDays];
-      state.loginDays += 1; state.loginClaimed = true;
+      state.loginDays += 1; state.loginClaimed = true; state.loginDate = ymd(new Date());
       addPoints('連続ログインボーナス', p); render(); showNotice(`+${p}pt 獲得しました！`); return;
     }
     case 'video-more': state.videoMore = true; render(); return;
@@ -1261,11 +1264,11 @@ function handleFigmaExtras(el) {
       const title = state.bookId;
       if (state.bookLoans.some(l => l.title === title && !l.returned)) { showNotice('この本はすでに貸出・予約中です。'); return; }
       const loan = { title, from: ymd(new Date()), to: ymd(addDays(14)), returned: false };
-      state.bookLoans.unshift(loan); state.lastLoan = loan; navigate('book-borrow-done', true); return;
+      state.bookLoans.unshift(loan); state.lastLoan = loan; pushNotice('図書を予約しました', `「${title}」を予約しました。返却期限は${loan.to}です。`, '▤', 'blue', '学校'); navigate('book-borrow-done', true); return;
     }
     case 'return-yes': {
       const l = state.bookLoans.find(x => x.title === state.returnTitle && !x.returned);
-      if (l) l.returned = true;
+      if (l) { l.returned = true; pushNotice('図書を返却しました', `「${l.title}」の返却を受け付けました。`, '▤', 'blue', '学校'); }
       navigate('book-return-done', true); return;
     }
     case 'demo-use-ticket': {
@@ -1355,7 +1358,7 @@ function jobDetailScreen() {
           ${JOB_PDF_FILES[job.id] ? `<button type="button" data-open-pdf="job:${job.id}">▤ 求人票（PDF）を確認する ↗</button>` : `<p class="job-pdf-unavailable">この求人のPDF求人票は未収録です。募集内容は上記の求人詳細をご確認ください。</p>`}
         </section>
       </div>
-      <footer class="job-detail-footer"><button type="button" data-bookmark="${job.id}" aria-label="求人を保存">${state.savedJobs.includes(job.id) ? '♥' : '♡'}</button><button type="button" data-route="job-guide">応募・キャリア相談に進む</button></footer>
+      <footer class="job-detail-footer"><button type="button" data-bookmark="${job.id}" aria-label="求人を保存">${state.savedJobs.includes(job.id) ? '♥' : '♡'}</button>${state.applied.includes(job.id) ? '<button type="button" data-route="selection">応募状況を確認する</button>' : '<button type="button" data-route="job-guide">応募・キャリア相談に進む</button>'}</footer>
     </div>
   `;
 }
@@ -1370,6 +1373,8 @@ function addSelection() {
   const i = state.selections.findIndex(s => s.company === entry.company && !s.past);
   if (i >= 0) { entry.memo = state.selections[i].memo; state.selections.splice(i, 1); }
   state.selections.unshift(entry);
+  if (!state.applied.includes(job.id)) state.applied.push(job.id);
+  pushNotice('応募を受け付けました', `${entry.company}への応募を学校に登録しました。`, '▣', 'blue', '学校');
 }
 function selectionScreen() {
   const t = state.selTab, cur = state.selections.filter(s => !s.past), past = state.selections.filter(s => s.past);
@@ -1416,7 +1421,8 @@ function approvePost(id) {
   if (!p || p.status === 'approved') return null;
   p.status = 'approved'; p.approvedAt = Date.now();
   const category = postCategory(p.tags);
-  works.unshift({ id: 'post-' + p.id, category, title: p.title, author: authorName(), description: p.description || '投稿された作品です。', likes: 0, comments: 0, art: 'post-' + p.id, url: p.url, tags: p.tags.length ? p.tags : [category, '作品'] });
+  addPostWork(p);
+  pushNotice('作品の審査が完了しました', `「${p.title}」が公開されました。`, '▧', 'blue', 'その他');
   if (state.currentPostId === id) state.currentPostId = '';
   return p;
 }
@@ -1434,8 +1440,8 @@ function myWorksScreen() {
   const card = (cls, band, bandR, tagCls, tag, title, tech, meta, linkCls, link, route, art) =>
     `<article class="mw-card"><div class="mw-band ${cls}"><span>${band}</span><span>${bandR}</span></div><div class="mw-body"><span class="mw-thumb ${art}"></span><div><span class="mw-tag ${tagCls}">${tag}</span><strong>${title}</strong><small class="mw-tech">${tech}</small>${meta}</div></div><button type="button" class="mw-link ${linkCls}" data-route="${route}">${link} ›</button></article>`;
   const pending = rev.map(postCard).join('')
-    + card('amber', '● 専任講師が審査中 (60%)', '目安：明日 18:00', 'amber', '審査中', 'Cyber Dash : Neon City', 'Unity / C# • 3Dアクション', '<small class="mw-meta">提出日：2026/11/13 09:41</small>', '', '審査状況の詳細を確認する', 'review-status', 'art-blue')
-    + card('red', '⚠ 修正のお願い（差し戻し）', '11/12 届出', 'red', '要修正', 'Ancient Maze VR', 'Unreal Engine 5 • VR', '<small class="mw-meta red">理由：プレイ用URLが非公開設定になっています</small>', 'red', '内容を修正して再審査に出す', 'work-post', 'art-purple')
+    + card('amber', '● 専任講師が審査中 (60%)', '目安：明日 18:00', 'amber', '審査中', 'Cyber Dash : Neon City', 'Unity / C# • 3Dアクション', '<small class="mw-meta">提出日：' + ymd(addDays(-2)) + ' 09:41</small>', '', '審査状況の詳細を確認する', 'review-status', 'art-blue')
+    + card('red', '⚠ 修正のお願い（差し戻し）', (addDays(-3).getMonth() + 1) + '/' + addDays(-3).getDate() + ' 届出', 'red', '要修正', 'Ancient Maze VR', 'Unreal Engine 5 • VR', '<small class="mw-meta red">理由：プレイ用URLが非公開設定になっています</small>', 'red', '内容を修正して再審査に出す', 'work-post', 'art-purple')
     + '<button type="button" class="mw-info" data-route="review-guide"><span>💡</span><span><strong>作品審査の流れについて</strong><small>通常1〜2営業日で講師による動作確認が完了します</small></span><i>›</i></button>';
   const published = okp.map(postCard).join('')
     + card('green', '全体公開中（Web & アプリ）', '公開日：2026/10/28', 'green', '全体公開', 'Pixel Knight : Retro Dungeon', 'Unity / C# • 2Dアクション', '<small class="mw-meta">👁 412回　🎮 168プレイ　♥ 38</small>', '', '作品ページを開く・シェアする', 'works', 'art-navy')
@@ -1449,7 +1455,7 @@ function reviewStatusScreen() {
   const title = p ? escapeHtml(p.title) : 'Cyber Dash : Neon City';
   const tech = p ? escapeHtml(p.tags.join(' • ') || '—') : 'Unity / C# • 3Dアクション';
   const pid = p ? `#PRJ-2026-${p.id.slice(-4)}` : '#PRJ-2026-8812';
-  const when = p ? fmtDT(p.at) : '2026/11/13 09:41';
+  const when = p ? fmtDT(p.at) : ymd(addDays(-2)) + ' 09:41';
   const steps = ok
     ? [['done', '作品提出・受付完了', ''], ['done', 'プレイURLの疎通確認', ''], ['done', '規定チェック・講師審査', ''], ['done', '審査承認・学内公開', '審査OK・公開されました']]
     : [['done', '作品提出・受付完了', `正常にデータを受信しました (${when.slice(-5)})`], ['done', 'プレイURLの疎通確認', '接続を確認完了'], ['now', '規定チェック・講師審査中', '著作権素材・公序良俗ガイドラインを確認中'], ['wait', '審査承認・学内公開', '']];
@@ -1480,6 +1486,11 @@ function handleMore(el) {
     const w = works.find(x => x.id === d.openWork);
     if (!w || !w.url) { showNotice('この作品にはリンクが登録されていません。'); return; }
     openExternal(w.url); return;
+  }
+  if (d.openUrl !== undefined) {
+    const u = String(d.openUrl || '').trim();
+    if (!u) { showNotice('このサービスのリンクは設定されていません。'); return; }
+    openExternal(/^https?:/i.test(u) ? u : 'https://' + u); return;
   }
   if (d.openPdf) {
     if (d.openPdf === 'certificate') { openExternal('pdf/certificate_guide.pdf'); return; }
@@ -1533,6 +1544,111 @@ function bookReturnDoneScreen() {
   return `<div class="dim-view"><section class="dim-card center"><div class="br-ill">📖</div><h2>返却成功しました！</h2><button class="outline-button full-width" type="button" data-action="books-top">SIW図書トップへ</button></section></div>`;
 }
 
+/* ===== 整合性・保存・通知・保存一覧 ===== */
+const dotDate = d => `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+function hashOf(text) { let h = 7; for (const c of String(text)) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; return h || 1; }
+const RANK_TIERS = [['ブロンズ', 0, 'bronze'], ['シルバー', 1000, 'silver'], ['ゴールド', 3000, 'gold']];
+function rankInfo() {
+  const t = state.totalEarned; let i = 0;
+  RANK_TIERS.forEach((r, k) => { if (t >= r[1]) i = k; });
+  const cur = RANK_TIERS[i], nxt = RANK_TIERS[i + 1];
+  return { name: cur[0], cls: cur[2], next: nxt ? nxt[1] - t : 0, nextName: nxt ? nxt[0] : '', pct: nxt ? Math.round((t - cur[1]) / (nxt[1] - cur[1]) * 100) : 100 };
+}
+const rankNextText = r => r.nextName ? `次のランク（${r.nextName}）まで ${fmt(r.next)} pt` : '最高ランクです';
+const SERVICE_URLS = { github: 'https://github.com', figma: 'https://www.figma.com', zoom: 'https://zoom.us', moodle: 'https://moodle.org' };
+
+function pushNotice(title, text, icon = '◉', color = 'gold', category = 'その他') {
+  state.extraNotices.unshift({ title, text, icon, color, category, at: Date.now() });
+  state.extraNotices = state.extraNotices.slice(0, 30);
+}
+function relTime(ms) {
+  const m = Math.floor((Date.now() - ms) / 60000);
+  if (m < 1) return 'たった今';
+  if (m < 60) return `${m}分前`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h}時間前` : ymd(new Date(ms));
+}
+function addPostWork(p) {
+  const id = 'post-' + p.id;
+  if (works.some(w => w.id === id)) return;
+  const category = postCategory(p.tags);
+  works.unshift({ id, category, title: p.title, author: authorName(), description: p.description || '投稿された作品です。', likes: 0, comments: 0, art: id, url: p.url, tags: p.tags.length ? p.tags : [category, '作品'], date: dotDate(new Date(p.approvedAt || Date.now())), views: 0 });
+}
+
+/* 初期データ：履歴・残高・ランク・日付をそろえる（日付は今日を基準にする） */
+(function seedDemoData() {
+  const dd = n => ymd(addDays(-n));
+  state.pointHistory = [
+    ['ログインボーナス', 5, 0], ['毎日くじ', 10, 0], ['動画視聴', 5, 1], ['作品へのいいね', 20, 2], ['アンケート回答', 10, 3],
+    ['ポイント交換（滋慶オリジナル マグカップ）', -1000, 5], ['イベント参加', 20, 7], ['連続ログインボーナス', 50, 9], ['学習ミッション達成', 50, 12],
+    ['作品公開ボーナス', 400, 16], ['月間ランキング報酬', 500, 21], ['作品投稿ボーナス', 300, 28], ['資格取得の申告', 50, 33], ['初回ウェルカムボーナス', 100, 40]
+  ].map(([title, points, ago]) => ({ title, points, date: ago === 0 ? '今日' : dd(ago) }));
+  state.points = state.pointHistory.reduce((a, h) => a + h.points, 0);
+  state.totalEarned = state.pointHistory.filter(h => h.points > 0).reduce((a, h) => a + h.points, 0);
+  state.applied = []; state.extraNotices = []; state.savedTab = '求人'; state.lotteryDate = ''; state.loginDate = '';
+  const d5 = addDays(5);
+  state.selections[0].note = `🗓 面接候補日：${d5.getMonth() + 1}/${d5.getDate()}(${WEEK[d5.getDay()]}) 14:00〜 オンライン`;
+  state.bookLoans[0].from = ymd(addDays(-7)); state.bookLoans[0].to = ymd(addDays(7));
+  works.forEach(w => { const h = hashOf(w.id); if (w.views === undefined) w.views = 90 + (h % 900); if (!w.date) w.date = dotDate(addDays(-(3 + (h % 60)))); });
+})();
+
+/* 保存（ブラウザを更新しても、ポイントや投稿が消えない） */
+const STORE_KEY = 'student-portal-demo-v1';
+const PERSIST = ['points', 'totalEarned', 'pointHistory', 'tickets', 'themesOwned', 'lastTicket', 'followed', 'likedWorks', 'savedWorks', 'savedJobs', 'myPosts', 'selections', 'bookLoans', 'lotteryDone', 'lotteryResult', 'lotteryLog', 'lotteryDate', 'watched', 'loginDays', 'loginClaimed', 'loginDate', 'missionDone', 'surveyDone', 'applied', 'extraNotices', 'homeServices', 'customServices'];
+function saveState() {
+  try {
+    const o = {};
+    PERSIST.forEach(k => { o[k] = state[k]; });
+    const slim = v => (v && v.length > 300000) ? '' : v;
+    o.myPosts = state.myPosts.map(p => ({ ...p, imageData: slim(p.imageData) || '' }));
+    o.profile = { ...state.profile, avatar: slim(state.profile.avatar) || '' };
+    o.workLikes = Object.fromEntries(works.map(w => [w.id, w.likes]));
+    localStorage.setItem(STORE_KEY, JSON.stringify(o));
+  } catch (e) { /* 保存できなくても動作は続ける */ }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    const o = JSON.parse(raw);
+    PERSIST.forEach(k => { if (o[k] !== undefined) state[k] = o[k]; });
+    if (o.profile) state.profile = { ...state.profile, ...o.profile };
+    if (o.workLikes) works.forEach(w => { if (o.workLikes[w.id] !== undefined) w.likes = o.workLikes[w.id]; });
+    state.myPosts.filter(p => p.status === 'approved').forEach(addPostWork);
+    const today = ymd(new Date());
+    if (o.lotteryDate !== today) { state.lotteryDone = false; state.lotteryResult = 0; state.lotteryLog = []; }
+    if (o.loginDate !== today) state.loginClaimed = false;
+  } catch (e) { /* 読み込めなければ初期状態のまま */ }
+}
+function resetDemo() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} location.reload(); }
+
+/* 検索：入力に合わせて絞り込む（変換中は更新しない） */
+const LIVE_KEYS = { jobs: 'jobKeyword', works: 'workKeyword', books: 'bookKeyword', 'course-search': 'courseKeyword' };
+function liveSearch(input, event) {
+  if (!(input instanceof HTMLInputElement) || !input.form || input.name !== 'keyword') return false;
+  const key = LIVE_KEYS[input.form.dataset.form];
+  if (!key) return false;
+  if (event && event.isComposing) return true;
+  state[key] = input.value;
+  const form = input.form.dataset.form, pos = input.selectionStart;
+  render();
+  const el = screen.querySelector(`form[data-form="${form}"] input[name="keyword"]`);
+  if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+  return true;
+}
+document.addEventListener('compositionend', e => liveSearch(e.target, null));
+
+/* 保存した求人・作品 */
+function savedScreen() {
+  const t = state.savedTab || '求人';
+  const sj = jobs.filter(j => state.savedJobs.includes(j.id)), sw = works.filter(w => state.savedWorks.includes(w.id));
+  const list = t === '求人'
+    ? sj.map(j => `<button type="button" class="saved-card" data-job="${j.id}"><span class="saved-ico">▣</span><span><strong>${escapeHtml(j.company)}</strong><small>${escapeHtml(j.title)}　${escapeHtml(j.salary || '')}</small></span><i>›</i></button>`).join('')
+    : sw.map(w => `<button type="button" class="saved-card" data-work="${escapeHtml(w.id)}"><span class="saved-ico">▧</span><span><strong>${escapeHtml(w.title)}</strong><small>${escapeHtml(w.author)}　♥ ${w.likes}</small></span><i>›</i></button>`).join('');
+  return `<div class="figma-detail saved-page">${backToolbar('保存した求人・作品')}${tabsHtml([['求人', `求人（${sj.length}）`], ['作品', `作品（${sw.length}）`]], t, 'data-saved-tab')}<div class="saved-list">${list || `<div class="empty-state">保存した${t}はまだありません。<br>詳細画面のブックマークで保存できます。</div>`}</div></div>`;
+}
+
+
 function screenTemplate() {
   const templates = {
     welcome: welcomeScreen,
@@ -1555,6 +1671,7 @@ function screenTemplate() {
     'work-post': workPostScreen,
     'work-review': workReviewScreen,
     'work-posted': workPostedScreen,
+    saved: savedScreen,
     earn: earnScreen,
     lottery: lotteryScreen,
     'video-earn': videoScreen,
@@ -1605,7 +1722,7 @@ function activeTabForRoute() {
   if (['course-entry','course','courses','attendance-home','course-list','year-detail','course-detail'].includes(state.route)) return 'course';
   if (['works','work-detail'].includes(state.route)) return 'works';
   if (['jobs','job-detail','job-guide','job-application-complete'].includes(state.route)) return 'jobs';
-  if (['profile','profile-edit','notifications','notification-settings','points','point-history','rewards','tickets','ticket-guide','service-add','applications','books','book-detail','help','assistant','earn','lottery','video-earn','login-bonus','missions','bonus','theme','rank','ranking','exchange-complete','ticket-use','books-hub','book-list','book-return','book-return-confirm','book-return-done','book-borrow-confirm','book-borrow-done','book-history','my-works','review-guide','review-status','selection','selection-detail'].includes(state.route)) return state.route === 'service-add' ? 'home' : 'profile';
+  if (['profile','profile-edit','notifications','notification-settings','points','point-history','rewards','tickets','ticket-guide','service-add','applications','books','book-detail','help','assistant','earn','lottery','video-earn','login-bonus','missions','bonus','theme','rank','ranking','exchange-complete','ticket-use','books-hub','book-list','book-return','book-return-confirm','book-return-done','book-borrow-confirm','book-borrow-done','book-history','my-works','review-guide','review-status','selection','selection-detail','saved'].includes(state.route)) return state.route === 'service-add' ? 'home' : 'profile';
   return 'home';
 }
 
@@ -1628,6 +1745,7 @@ function render() {
   screen.scrollTop = keepScroll;
   Object.keys(keepInner).forEach(c => { const el = screen.querySelector('.' + c); if (el) el.scrollTop = keepInner[c]; });
   lastRenderedRoute = state.route;
+  saveState();
 }
 
 function showNotice(message) {
@@ -1682,13 +1800,16 @@ document.addEventListener('click', event => {
     return;
   }
 
+  const resetEl = event.target.closest('[data-action="reset-demo"]');
+  if (resetEl) { if (window.confirm('ポイントや投稿など、操作した内容をすべて最初の状態に戻します。よろしいですか？')) resetDemo(); return; }
+
   const topEl = event.target.closest('[data-action="books-top"],[data-action="books-top-history"]');
   if (topEl) { const goHistory = topEl.dataset.action === 'books-top-history'; goBooksTop(); if (goHistory) navigate('book-history'); return; }
 
-  const moreEl = event.target.closest('[data-follow],[data-share],[data-open-work],[data-open-pdf],[data-review-post],[data-sel-tab],[data-sel-detail],[data-action="approve-post"]');
+  const moreEl = event.target.closest('[data-follow],[data-share],[data-open-work],[data-open-url],[data-open-pdf],[data-review-post],[data-sel-tab],[data-sel-detail],[data-action="approve-post"]');
   if (moreEl) { handleMore(moreEl); return; }
 
-  const figmaExtra = event.target.closest('[data-earn-tab],[data-hist-tab],[data-rank-tab],[data-theme-tab],[data-ticket-tab],[data-book-list-tab],[data-bhist-tab],[data-mw-tab],[data-video],[data-mission],[data-survey],[data-ticket-use],[data-return-ask],[data-action="draw-lottery"],[data-action="claim-login"],[data-action="video-more"],[data-action="borrow-yes"],[data-action="return-yes"],[data-action="demo-use-ticket"],[data-action="withdraw-work"]');
+  const figmaExtra = event.target.closest('[data-earn-tab],[data-hist-tab],[data-rank-tab],[data-theme-tab],[data-ticket-tab],[data-book-list-tab],[data-bhist-tab],[data-mw-tab],[data-saved-tab],[data-video],[data-mission],[data-survey],[data-ticket-use],[data-return-ask],[data-action="draw-lottery"],[data-action="claim-login"],[data-action="video-more"],[data-action="borrow-yes"],[data-action="return-yes"],[data-action="demo-use-ticket"],[data-action="withdraw-work"]');
   if (figmaExtra) { handleFigmaExtras(figmaExtra); return; }
 
   const saveDraftButton=event.target.closest('[data-action="save-work-draft"]');
@@ -1882,6 +2003,7 @@ document.addEventListener('click', event => {
       return;
     }
     state.points -= reward.points;
+    pushNotice('特典を交換しました', `${reward.name}と交換しました。` + (reward.category === 'テーマ' ? '' : '保有チケットから使えます。'), '◉', 'gold', 'その他');
     if(reward.category !== 'テーマ') { const ticket = { ...reward, serial: state.tickets.length + 1, used: false, expAt: addDays(180).getTime() }; state.tickets.push(ticket); state.lastTicket = ticket; }
     else if(!state.themesOwned.includes(reward.id)) state.themesOwned.push(reward.id);
     state.pointHistory.unshift({ title: `${reward.name}と交換`, date: '今日', points: -reward.points });
@@ -1899,6 +2021,7 @@ document.addEventListener('click', event => {
 
   const submitSchoolApplicationButton = event.target.closest('[data-action="submit-school-application"]');
   if (submitSchoolApplicationButton) {
+    if (state.applied.includes(state.jobId)) { showNotice('この求人にはすでに応募しています。'); navigate('selection'); return; }
     addSelection(); state.selTab = '進行中';
     navigate('job-application-complete');
     return;
@@ -1947,6 +2070,7 @@ document.addEventListener('submit', event => {
 
   if (form.dataset.form === 'signup') {
     state.signupDraft = Object.fromEntries(new FormData(form).entries());
+    { const sd = state.signupDraft; state.profile = { ...state.profile, name: String(sd.name || '').trim() || state.profile.name, studentId: String(sd.studentId || '').trim() || state.profile.studentId, email: String(sd.email || '').trim() }; }
     navigate('signup-complete');
     return;
   }
@@ -2044,7 +2168,7 @@ document.addEventListener('submit', event => {
 
   if (form.dataset.form === 'profile') {
     const pf = new FormData(form);
-    state.profile = { name: String(pf.get('name') || '').trim() || '未設定', dept: String(pf.get('dept') || ''), bio: String(pf.get('bio') || '').trim(), avatar: state.profile.avatar || '' };
+    state.profile = { ...state.profile, name: String(pf.get('name') || '').trim() || state.profile.name, dept: String(pf.get('dept') || ''), bio: String(pf.get('bio') || '').trim(), avatar: state.profile.avatar || '' };
     goBack(); showNotice('プロフィールを保存しました。');
   }
   if (form.dataset.form === 'sel-memo') {
@@ -2091,6 +2215,7 @@ document.addEventListener('change', event => {
 
 document.addEventListener('input', event => {
   const input = event.target;
+  if (liveSearch(input, event)) return;
   if (!(input instanceof HTMLInputElement) || !input.form || input.form.dataset.form !== 'service-add') return;
   if (input.name === 'name' || input.name === 'url') state.serviceDraft[input.name] = input.value;
   if (input.name === 'size') {
@@ -2140,4 +2265,5 @@ document.querySelector('.notification-button').addEventListener('click', () => {
   navigate('notifications');
 });
 
+loadState();
 render();

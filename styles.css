@@ -9432,3 +9432,20 @@ body.is-login .app-frame {background:#fff;}
 
 /* 作品一覧：投稿ボタンを画面下に常に表示（作品が増えても押しやすい） */
 .figma-works .post-work{position:sticky;bottom:14px;z-index:6;display:block;width:auto;min-width:190px;margin:14px auto 0;padding:0 26px;border-radius:999px;box-shadow:0 8px 20px rgb(49 136 245 / 38%)}
+
+/* ===== 追加：応募済み・保存一覧・デモ初期化 ===== */
+.applied-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#e1f6ec;color:#14996a;font-size:10px;font-weight:800;vertical-align:middle}
+.reset-demo{display:block;margin:14px auto 6px;border:0;background:none;color:#8da0b3;font-size:12px;text-decoration:underline;cursor:pointer}
+.saved-list{display:grid;gap:8px}
+.saved-card{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:#fff;box-shadow:var(--ui-shadow);text-align:left;cursor:pointer}
+.saved-ico{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:10px;background:#eef6fe;color:#2b86f3;font-size:18px}
+.saved-card>span:nth-child(2){flex:1;min-width:0}.saved-card strong{display:block;font-size:14px;color:var(--ui-navy)}.saved-card small{display:block;color:#74879a;font-size:11px}.saved-card i{font-style:normal;color:#9db1c4}
+
+/* ===== 文字とボタンを読みやすく・押しやすく（最小でも11px／押す部分は約32px以上） ===== */
+.book-info small,.book-info em,.book-rating small,.job-card-copy small,.job-card-copy em,.course-meta span,.work-card-open strong,.like-btn span,.like-btn small,.job-source-tags span,.job-source-tags b,.job-source-section small,.job-complete-card small,.book-detail span,.book-detail p,.work-tag-list span,.detail-comments-heading span,.work-upload-box small,.work-field small,.work-review-card small,.earn-top small,.lb-day small,.dim-book em,.rs-team p,.sel-top small,.point-balance-row span,.ticket-step-badge small,.hours-remaining,.is-out,.legend,.ai-disclaimer,.category-tag,.login-help,.tk-demo,.work-published-badge,.lb-note,.br-note,.dim-date,.bhist-tag,.mw-tag,.mw-meta,.rg-note,.job-pdf-link,.ticket-step-note,.list-row span,.year-status-row strong,.login-brand p,.detail-hero p,.work-review-card small{font-size:11px}
+.screen-toolbar .back-button{height:34px;min-height:34px}
+.like-btn{min-width:34px;min-height:32px;padding:4px 6px}
+.job-more,.sel-more,.tk-howto,.rg-chat,.rs-withdraw{min-height:32px}
+.job-more{padding-left:12px;padding-right:12px}
+.credit-facts small,.credit-facts strong small,.hours-numbers small,.hours-numbers strong small,.year-status-row small,.work-review-steps small{font-size:11px}
+.credit-ring span,.credit-ring em,.portal-brand small{font-size:10px}
